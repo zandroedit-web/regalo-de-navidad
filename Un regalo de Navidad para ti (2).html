@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Un regalo de Navidad para ti</title>
+<meta name="claude:search" content="Un espectáculo navideño de luces en 3D para una amiga, en español y con música de caja musical. Miles de partículas forman un regalo, un árbol, un copo de nieve, un corazón y mensajes, con fuegos artificiales y una carta final.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:#070b22;color:#fff6e4;font-family:Fraunces,Georgia,serif;font-style:italic;text-align:center;overflow:hidden}
+main{position:relative;height:100%}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#m{position:absolute;left:24px;right:24px;bottom:13%;margin:auto;max-width:28ch;font-size:1.3rem;line-height:1.4;text-shadow:0 0 12px #000,0 0 24px #ffb84d;pointer-events:none}
+button{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);white-space:nowrap;font:600 1.05rem Fraunces,Georgia,serif;background:#ffd27a;color:#2a1030;border:0;border-radius:99px;padding:13px 26px;box-shadow:0 0 30px #ffd27a99;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+[hidden]{display:none}
+#carta{position:absolute;inset:12px;margin:auto;max-width:340px;height:max-content;max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;padding:24px 22px 76px;background:#fff8ea;color:#3a1d2b;border:6px double #c9345a;border-radius:10px;box-shadow:0 0 70px #ffd27a;font-size:1.05rem;line-height:1.5}
+#carta button{bottom:16px}
+</style>
+</head>
+<body>
+<main>
+<canvas aria-label="Espectáculo de luces navideñas"></canvas>
+<p id="m" aria-live="polite">Julia, hice algo para ti. Sube el volumen.</p>
+<button id="ir">Abrir mi regalo</button>
+<div id="carta" hidden>
+<p>Hola, Julia:</p>
+<p>Nos acabamos de conocer, pero quería desearte una Navidad bonita de una forma un poco diferente.</p>
+<p>Me ha alegrado mucho coincidir contigo y me encantaría seguir conociéndote.</p>
+<p>Que disfrutes muchísimo estas fiestas. ✨</p>
+<button id="otra">Ver otra vez</button>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),c=document.querySelector('canvas'),x=c.getContext('2d'),m=$('m');
+const calma=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const N=1500,A=Math.random,T=6.283,col=['#ffc14d','#ff4f7b','#46e0b0','#9fd4ff','#fff3d6'];
+const luces=col.map(k=>{const o=document.createElement('canvas');o.width=o.height=32;const q=o.getContext('2d'),g=q.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.18,k);g.addColorStop(1,'transparent');q.fillStyle=g;q.fillRect(0,0,32,32);return o});
+const lista=f=>Array.from({length:N},(_,i)=>f(i));
+const regalo=()=>lista(i=>{if(i<220){const a=A()*T,s=i%2?1:-1,r=Math.sin(a);return[s*(.25+.25*Math.cos(a)),-.72+r*.17*s*Math.cos(a)-.04,0,0]}
+const p=[A()*1.2-.6,A()*1.2-.6,A()*1.2-.6],e=i%3;p[e]=A()<.5?-.6:.6;return[p[0],p[1],p[2],Math.abs(p[0])<.1||Math.abs(p[2])<.1?0:1]});
+const arbol=()=>lista(i=>{if(i<170){const a=A()*T,r=(Math.floor(a*5/3.1416)%2?.09:.2)*Math.sqrt(A());return[Math.cos(a)*r,-1+Math.sin(a)*r,0,0]}
+if(i<260)return[A()*.2-.1,.75+A()*.25,A()*.2-.1,0];
+const k=Math.sqrt(A()),a=A()*T,r=k*.75*(.75+.25*((k*5)%1)),luz=i%7==0;return[Math.cos(a)*r,-.85+k*1.6,Math.sin(a)*r,luz?[0,1,3,4][i%4]:2]});
+const corazon=()=>lista(i=>{const a=A()*T,k=i%3?1:Math.sqrt(A());return[Math.sin(a)**3*.95*k,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/17*.95*k,(A()-.5)*.4*(1.1-k*.6),i%9?1:4]});
+const copo=()=>lista(i=>{const b=(i%6)*T/6,d=A();let u=d,v=0;if(i%2){const n=.3+.22*(i%3),l=A()*.3*(1.1-n);u=n+l*.6;v=(i%4<2?1:-1)*l}return[u*Math.cos(b)-v*Math.sin(b),u*Math.sin(b)+v*Math.cos(b),(A()-.5)*.08,i%5?3:4]});
+function texto(t){const o=document.createElement('canvas');o.width=400;o.height=240;const q=o.getContext('2d'),l=t.split('|');q.font='600 80px Fraunces,Georgia,serif';q.textAlign='center';q.textBaseline='middle';l.forEach((s,i)=>q.fillText(s,200,120+(i-(l.length-1)/2)*90,390));const d=q.getImageData(0,0,400,240).data,p=[];for(let j=0;j<240;j+=3)for(let i=0;i<400;i+=3)if(d[(j*400+i)*4+3]>128)p.push([(i-200)/190,(j-120)/190,0,j<120?4:0]);return lista(i=>p[i*p.length/N|0])}
+const escenas=[[arbol,'Primero, un árbol encendido para ti.',1],[copo,'No hay dos copos de nieve iguales.',0],[()=>texto('Feliz|Navidad'),'Que la magia te encuentre esta noche.',0],[corazon,'Que tengas unas fiestas llenas de cariño.',.4],[()=>texto('Para ti,|Julia'),'Qué bonito haberte conocido.',0],[corazon,'Feliz Navidad, Julia.',1]];
+let W,H,n=-1,desde=0,giro=1,chispas=[];
+let meta=regalo();const p=lista(i=>({x:A()*2-1,y:A()*2-1,z:A()*2-1}));
+function medir(){const d=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',medir);medir();
+function fuego(u,v){const k=A()*5|0;for(let i=0;i<60;i++){const a=A()*T,r=2+A()*2.5;chispas.push({x:u,y:v,dx:Math.cos(a)*r,dy:Math.sin(a)*r,v:1,k})}}
+function poner(i){n=i;desde=performance.now();const[f,t,g]=escenas[i];meta=f();giro=g;m.textContent=t;if(i==escenas.length-1){$('ir').textContent='Leer mi carta';$('ir').hidden=false}}
+const copos=Array.from({length:90},()=>[A(),A(),A()*2+1]);
+function luz(k,u,v,r,al){x.globalAlpha=al;x.drawImage(luces[k],u-r,v-r,r*2,r*2)}
+function dibujar(ms){
+x.globalCompositeOperation='source-over';x.globalAlpha=1;x.fillStyle='rgba(7,11,34,.35)';x.fillRect(0,0,W,H);x.globalCompositeOperation='lighter';
+const s=ms/1000,R=Math.min(W*.46,H*.3),a=calma?0:giro==1?s*.7:Math.sin(s)*giro*.6+Math.sin(s*.8)*.12,co=Math.cos(a),se=Math.sin(a),latido=n==5&&!calma?1+.06*Math.max(0,Math.sin(s*5))**6:1;
+p.forEach((q,i)=>{const d=meta[i],v=calma?1:.035+(i%10)*.005;q.x+=(d[0]-q.x)*v;q.y+=(d[1]-q.y)*v;q.z+=(d[2]-q.z)*v;const X=q.x*co-q.z*se,f=3/(3+q.x*se+q.z*co);luz(d[3],W/2+X*R*f*latido,H*.42+q.y*R*f*latido,(3.6+Math.sin(s*3+i)*1.4)*f,.85)});
+for(const k of copos){if(!calma)k[1]=(k[1]+k[2]*.0006)%1;luz(4,k[0]*W+Math.sin(s+k[2]*7)*10,k[1]*H,k[2]*1.8,.6)}
+if(n==5&&!calma&&A()<.04)fuego(W*(.1+A()*.8),H*(.08+A()*.3));
+chispas=chispas.filter(q=>q.v>0);
+for(const q of chispas){q.x+=q.dx;q.y+=q.dy;q.dx*=.97;q.dy=q.dy*.97+.05;q.v-=.012;luz(q.k,q.x,q.y,5,Math.max(0,q.v))}
+if(n>=0&&n<5&&ms-desde>6500)poner(n+1);
+requestAnimationFrame(dibujar)}
+function musica(){try{
+const au=new(window.AudioContext||window.webkitAudioContext)();let t=au.currentTime+.2;
+'G3 A1 G2 E6 G3 A1 G2 E6 d4 d2 B6 c4 c2 G6 A4 A2 c3 B1 A2 G3 A1 G2 E6 A4 A2 c3 B1 A2 G3 A1 G2 E6 d4 d2 f3 d1 B2 c6 e6 c2 G2 E2 G3 F1 D2 C8'.split(' ').forEach(s=>{
+const hz={C:262,D:294,E:330,F:349,G:392,A:440,B:494,c:523,d:587,e:659,f:698}[s[0]],dur=s.slice(1)*.27;
+[[2,.12],[4,.025],[.5,.05]].forEach(([k,vol])=>{const o=au.createOscillator(),g=au.createGain();o.frequency.value=hz*k;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur+.7);o.connect(g).connect(au.destination);o.start(t);o.stop(t+dur+.8)});t+=dur})
+}catch(e){}}
+function empezar(){$('ir').hidden=true;$('carta').hidden=true;fuego(W/2,H*.42);musica();document.fonts.ready.then(()=>poner(0))}
+$('ir').onclick=()=>{if(n<0)empezar();else{$('carta').hidden=false;$('ir').hidden=true;m.textContent=''}};
+$('otra').onclick=empezar;
+c.onpointerdown=e=>{const r=c.getBoundingClientRect();fuego(e.clientX-r.left,e.clientY-r.top)};
+requestAnimationFrame(dibujar);
+</script>
+</body>
+</html>
